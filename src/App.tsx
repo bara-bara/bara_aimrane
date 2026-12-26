@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { About } from './components/site/About';
 import { AiLab } from './components/site/AiLab';
+import { BrandMarquee } from './components/site/BrandMarquee';
 import { CaseStudies } from './components/site/CaseStudies';
 import { Contact } from './components/site/Contact';
+import { Faq } from './components/site/Faq';
+import { FloatingWhatsApp } from './components/site/FloatingWhatsApp';
 import { Footer } from './components/site/Footer';
 import { Header } from './components/site/Header';
 import { Hero } from './components/site/Hero';
+import { Process } from './components/site/Process';
 import { Services } from './components/site/Services';
 import { Work } from './components/site/Work';
 import { api } from './lib/api';
@@ -116,7 +120,7 @@ function StudioApp() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080808] text-white">
+    <div className="lux-vignette min-h-screen bg-[#080808] text-white">
       <Header onNavigate={navigate} currentPath={route.path} />
 
       {projectSlug ? (
@@ -128,11 +132,13 @@ function StudioApp() {
       ) : (
         <main>
           <Hero />
+          <BrandMarquee projects={content.projects} />
           <About profile={content.profile} />
           <Services
             services={content.services}
             onInquireService={handleInquireService}
           />
+          <Process />
           <Work
             projects={content.projects}
             onOpenProject={(slug) => navigate(`/work/${slug}`)}
@@ -142,6 +148,7 @@ function StudioApp() {
             onOpenProject={(slug) => navigate(`/work/${slug}`)}
           />
           <AiLab items={content.lab} />
+          <Faq />
           <Contact
             profile={content.profile}
             preselectedService={selectedService}
@@ -154,6 +161,8 @@ function StudioApp() {
         onNavigate={navigate}
         currentPath={route.path}
       />
+
+      <FloatingWhatsApp whatsappUrl={content.profile.whatsapp_url} />
     </div>
   );
 }

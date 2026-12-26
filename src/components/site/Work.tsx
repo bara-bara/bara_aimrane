@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import { Reveal } from '../Reveal';
 import { useLang } from '../../lib/i18n';
@@ -9,8 +10,40 @@ interface WorkProps {
   onOpenProject: (slug: string) => void;
 }
 
+type FilterKey = 'all' | 'social' | 'website';
+
+function matchesFilter(project: ProjectItem, filter: FilterKey): boolean {
+  if (filter === 'all') return true;
+  const cat = `${project.category_en} ${project.category_ar}`.toLowerCase();
+  if (filter === 'website') {
+    return cat.includes('website') || cat.includes('موقع') || cat.includes('منصة');
+  }
+  return cat.includes('social') || cat.includes('التواصل');
+}
+
 export function Work({ projects, onOpenProject }: WorkProps) {
   const { t, pick, isRtl } = useLang();
+  const [filter, setFilter] = useState<FilterKey>('all');
+
+  const counts = useMemo(
+    () => ({
+      all: projects.length,
+      social: projects.filter((p) => matchesFilter(p, 'social')).length,
+      website: projects.filter((p) => matchesFilter(p, 'website')).length,
+    }),
+    [projects],
+  );
+
+  const visible = useMemo(
+    () => projects.filter((p) => matchesFilter(p, filter)),
+    [projects, filter],
+  );
+
+  const tabs: { key: FilterKey; label: string; count: number }[] = [
+    { key: 'all', label: isRtl ? 'الكل' : 'All', count: counts.all },
+    { key: 'social', label: isRtl ? 'التواصل الاجتماعي' : 'Social Media', count: counts.social },
+    { key: 'website', label: isRtl ? 'المواقع' : 'Websites', count: counts.website },
+  ];
 
   return (
     <section
@@ -18,26 +51,67 @@ export function Work({ projects, onOpenProject }: WorkProps) {
       className="relative scroll-mt-24 border-t border-white/8 py-24 md:py-32"
     >
       <div className="lux-wrap">
-        <Reveal className="max-w-3xl">
-          <span className="eyebrow">{t('work.eyebrow')}</span>
-          <h2 className="display mt-5 text-[clamp(2rem,4.4vw,3.6rem)] text-white">
-            {t('work.title')}
-          </h2>
-          <p className="mt-5 max-w-2xl text-[0.98rem] leading-relaxed text-[#a1a1aa]">
-            {t('work.sub')}
-          </p>
-        </Reveal>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <Reveal className="max-w-3xl">
+            <span className="eyebrow">{t('work.eyebrow')}</span>
+            <h2 className="display mt-5 text-[clamp(2rem,4.4vw,3.6rem)] text-white">
+              {t('work.title')}
+            </h2>
+            <p className="mt-5 max-w-2xl text-[0.98rem] leading-relaxed text-[#a1a1aa]">
+              {t('work.sub')}
+            </p>
+          </Reveal>
+
+          {/* Interactive segmented filter control */}
+          <Reveal delay={80}>
+            <div
+              role="tablist"
+              aria-label={isRtl ? 'تصفية المشاريع' : 'Filter projects'}
+              className="inline-flex flex-wrap items-center gap-1.5 border border-white/12 bg-[#0d0d0d] p-1"
+            >
+              {tabs.map((item) => {
+                const active = filter === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(item.key)}
+                    className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-[#c9a96e] text-black'
+                        : 'text-white/60 hover:text-white'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <span
+                      className={`tabular-nums text-[10px] ${
+                        active ? 'text-black/70' : 'text-white/35'
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </Reveal>
+        </div>
 
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, idx) => {
+          {visible.map((project, idx) => {
             const rec = project as unknown as Record<string, unknown>;
             return (
-              <Reveal key={project.id} delay={Math.min(idx * 50, 250)}>
-                <article className="group flex h-full flex-col justify-between border border-white/10 bg-[#0d0d0d] p-7 transition-colors duration-300 hover:border-[#c9a96e]/45">
+              <Reveal key={project.id} delay={Math.min(idx * 45, 220)}>
+                <article className="lux-card group flex h-full flex-col justify-between border border-white/10 bg-[#0d0d0d] p-7 hover:border-[#c9a96e]/45">
                   <div>
                     <div className="flex items-center justify-between gap-4">
                       <span className="tabular-nums text-[11px] tracking-[0.24em] text-[#c9a96e]/80">
-                        {String(idx + 1).padStart(2, '0')}
+                        {String(project.order || idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className="text-[11px] text-white/40 truncate max-w-[75%]">
+                        {pick(rec, 'category')}
                       </span>
                     </div>
 
@@ -45,9 +119,7 @@ export function Work({ projects, onOpenProject }: WorkProps) {
                       {pick(rec, 'name')}
                     </h3>
 
-                    <p className="mt-1.5 text-xs text-white/45">{pick(rec, 'category')}</p>
-
-                    <p className="mt-5 text-sm leading-relaxed text-[#a1a1aa]">
+                    <p className="mt-4 text-sm leading-relaxed text-[#a1a1aa]">
                       {pick(rec, 'summary')}
                     </p>
                   </div>

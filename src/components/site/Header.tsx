@@ -19,14 +19,36 @@ const NAV_ITEMS = [
 export function Header({ onNavigate, currentPath }: HeaderProps) {
   const { lang, setLang, t } = useLang();
   const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [activeHash, setActiveHash] = useState('');
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const docHeight =
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      setProgress(docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0);
+
+      if (currentPath !== '/') {
+        setActiveHash('');
+        return;
+      }
+      const ids = NAV_ITEMS.map((i) => i.hash);
+      let current = '';
+      for (const id of ids) {
+        const el = document.querySelector(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= 160) current = id;
+      }
+      setActiveHash(current);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [currentPath]);
 
   useEffect(() => {
     if (!open) return;
@@ -59,6 +81,17 @@ export function Header({ onNavigate, currentPath }: HeaderProps) {
           : 'border-b border-transparent bg-gradient-to-b from-[#080808]/90 via-[#080808]/45 to-transparent py-5'
       }`}
     >
+      {/* Razor-thin gold scroll progress indicator */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-transparent"
+      >
+        <div
+          className="h-full bg-gradient-to-r from-[#a98a53] via-[#f4e6cb] to-[#c9a96e] transition-[width] duration-150 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+
       <div className="lux-wrap flex items-center justify-between gap-6">
         {/* Brand wordmark */}
         <button
@@ -78,18 +111,27 @@ export function Header({ onNavigate, currentPath }: HeaderProps) {
 
         {/* Desktop navigation */}
         <nav className="hidden lg:flex items-center gap-7 text-[11px] font-normal tracking-[0.2em] uppercase text-white/65">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => handleSectionLink(item.hash)}
-              className={`whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-[#c9a96e] cursor-pointer ${
-                lang === 'ar' ? 'tracking-normal text-[13px]' : ''
-              }`}
-            >
-              {t(item.key)}
-            </button>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeHash === item.hash;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => handleSectionLink(item.hash)}
+                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-[#c9a96e] cursor-pointer ${
+                  isActive ? 'text-[#f4e6cb]' : ''
+                } ${lang === 'ar' ? 'tracking-normal text-[13px]' : ''}`}
+              >
+                {t(item.key)}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 -bottom-0.5 h-px bg-[#c9a96e] transition-opacity duration-200 ${
+                    isActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </button>
+            );
+          })}
         </nav>
 
         {/* Right actions: language switch + Let's Talk + mobile toggle */}

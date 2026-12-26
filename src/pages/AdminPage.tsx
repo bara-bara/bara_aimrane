@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  Copy,
+  Eye,
+  EyeOff,
   LoaderCircle,
   Lock,
   LogOut,
@@ -41,6 +44,8 @@ export function AdminPage({ content, onContentChanged, onNavigate }: AdminPagePr
   const [token, setToken] = useState<string | null>(null);
   const [status, setStatus] = useState<AdminStatus | null>(null);
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [backendUnavailable, setBackendUnavailable] = useState(false);
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -109,8 +114,10 @@ export function AdminPage({ content, onContentChanged, onNavigate }: AdminPagePr
   const checkStatus = useCallback(async (currentToken: string | null) => {
     try {
       const next = await api.adminStatus(currentToken);
+      setBackendUnavailable(false);
       setStatus(next);
     } catch {
+      setBackendUnavailable(true);
       setStatus({ configured: true, envManaged: false, authenticated: false });
     }
   }, []);
@@ -516,21 +523,40 @@ export function AdminPage({ content, onContentChanged, onNavigate }: AdminPagePr
                   : 'Enter your password to manage projects, services, AI Lab reels, profile, and inquiries.'}
             </p>
 
+            {backendUnavailable && (
+              <div className="mt-6 border border-[#c9a96e]/35 bg-[#c9a96e]/[0.06] px-4 py-3 text-xs leading-relaxed text-[#f4e6cb]">
+                {isRtl
+                  ? 'السيرفر الخلفي (/api/admin) غير شغال على هذه الاستضافة. إذا كنت فتحت الموقع على Vercel الثابت، لوحة الإدارة تشتغل حالياً على رابط AI Studio أو أي استضافة تشغّل server.ts.'
+                  : 'The backend API (/api/admin) is not running on this host. On static Vercel hosting, server.ts is not executed—use the AI Studio app URL or a Node.js host.'}
+              </div>
+            )}
+
             <form onSubmit={handleAuthSubmit} className="mt-7 space-y-5">
               <div>
                 <label className="mb-2 block text-xs text-white/70" htmlFor="admin-password">
                   {isRtl ? 'كلمة المرور' : 'Password'}
                 </label>
-                <input
-                  id="admin-password"
-                  type="password"
-                  minLength={status && !status.configured ? 6 : 1}
-                  required
-                  className="lux-input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={status && !status.configured ? 'Minimum 6 characters' : '••••••••'}
-                />
+                <div className="relative">
+                  <input
+                    id="admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    minLength={status && !status.configured ? 6 : 1}
+                    required
+                    className="lux-input pe-11"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={status && !status.configured ? 'Minimum 6 characters' : '••••••••'}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 end-0 flex items-center px-3 text-white/45 transition-colors hover:text-[#c9a96e] cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               {authError && (
@@ -572,6 +598,42 @@ export function AdminPage({ content, onContentChanged, onNavigate }: AdminPagePr
                 <RotateCcw className="h-3.5 w-3.5" />
                 {isRtl ? 'استعادة البيانات الأصلية' : 'Restore original content'}
               </button>
+            </div>
+
+            {/* Real overview metrics */}
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {[
+                {
+                  label: isRtl ? 'إجمالي الاستفسارات' : 'Total Inquiries',
+                  value: inquiries.length,
+                },
+                {
+                  label: isRtl ? 'استفسارات جديدة' : 'New Inquiries',
+                  value: inquiries.filter((i) => i.status === 'new').length,
+                },
+                {
+                  label: isRtl ? 'المشاريع' : 'Projects',
+                  value: content.projects.length,
+                },
+                {
+                  label: isRtl ? 'الخدمات' : 'Services',
+                  value: content.services.length,
+                },
+                {
+                  label: isRtl ? 'مختبر AI' : 'AI Lab Items',
+                  value: content.lab.length,
+                },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="border border-white/10 bg-[#0d0d0d] px-5 py-4"
+                >
+                  <p className="text-[11px] text-white/45">{stat.label}</p>
+                  <p className="mt-1.5 font-display tabular-nums text-3xl text-[#f4e6cb]">
+                    {stat.value}
+                  </p>
+                </div>
+              ))}
             </div>
 
             {/* Tabs */}
@@ -644,6 +706,18 @@ export function AdminPage({ content, onContentChanged, onNavigate }: AdminPagePr
                           </div>
 
                           <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(inq.email).catch(() => {});
+                                showToast(isRtl ? 'تم نسخ البريد الإلكتروني' : 'Email copied');
+                              }}
+                              className="border border-white/12 p-2 text-white/55 transition-colors hover:border-[#c9a96e]/50 hover:text-[#c9a96e] cursor-pointer"
+                              aria-label="Copy email"
+                              title={inq.email}
+                            >
+                              <Copy className="h-4 w-4" />
+                            </button>
                             <select
                               value={inq.status}
                               onChange={(e) =>

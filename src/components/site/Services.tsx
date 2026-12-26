@@ -51,7 +51,7 @@ export function Services({ services, onInquireService }: ServicesProps) {
             const rec = service as unknown as Record<string, unknown>;
             return (
               <Reveal key={service.id} delay={Math.min(idx * 50, 250)}>
-                <article className="group flex h-full flex-col justify-between border border-white/10 bg-[#0e0e0e] p-7 transition-colors duration-300 hover:border-[#c9a96e]/45">
+                <article className="lux-card group flex h-full flex-col justify-between border border-white/10 bg-[#0e0e0e] p-7 hover:border-[#c9a96e]/45">
                   <div>
                     <div className="flex items-center justify-between gap-4">
                       <span className="tabular-nums text-[11px] tracking-[0.24em] text-[#c9a96e]/80">
