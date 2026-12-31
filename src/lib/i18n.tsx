@@ -47,7 +47,7 @@ const DICTIONARIES: Record<Language, Dictionary> = {
     'about.f4': 'Technology & innovation',
     'about.f5': 'Useful digital experiences',
     'about.portrait': 'Portrait',
-    'about.location': 'Casablanca · Worldwide',
+    'about.location': 'Tata / Agadir, Morocco · Worldwide',
     'services.eyebrow': 'Services',
     'services.title': 'Six ways I help businesses grow',
     'services.sub':
@@ -71,9 +71,9 @@ const DICTIONARIES: Record<Language, Dictionary> = {
     'cases.eyebrow': 'Case Studies',
     'cases.title': 'The thinking behind the work',
     'cases.sub':
-      'Each case study follows the same structure: challenge, objective, role, strategy, execution, results and visual evidence.',
+      'Not claims — documented work. Each case study shows the challenge, my role and exactly what was built.',
     'cases.note':
-      "Only verified figures are published. Case studies appear here as each project's data is confirmed.",
+      'Three documented projects: the challenge, my role, what I built — and a live link to verify it yourself.',
     'cases.overview': 'Project overview',
     'cases.challenge': 'The challenge',
     'cases.objective': 'The objective',
@@ -198,7 +198,7 @@ const DICTIONARIES: Record<Language, Dictionary> = {
     'about.f4': 'التقنية والابتكار',
     'about.f5': 'تجارب رقمية مفيدة',
     'about.portrait': 'الصورة الشخصية',
-    'about.location': 'الدار البيضاء · حول العالم',
+    'about.location': 'طاطا / أكادير، المغرب · حول العالم',
     'services.eyebrow': 'الخدمات',
     'services.title': 'ست طرق أساعد بها الشركات على النمو',
     'services.sub': 'استراتيجية وعمل إبداعي وتقنية — كمنظومة واحدة، لا كخدمات منفصلة.',

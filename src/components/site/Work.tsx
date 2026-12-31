@@ -10,13 +10,16 @@ interface WorkProps {
   onOpenProject: (slug: string) => void;
 }
 
-type FilterKey = 'all' | 'social' | 'website';
+type FilterKey = 'all' | 'social' | 'website' | 'product';
 
 function matchesFilter(project: ProjectItem, filter: FilterKey): boolean {
   if (filter === 'all') return true;
   const cat = `${project.category_en} ${project.category_ar}`.toLowerCase();
   if (filter === 'website') {
     return cat.includes('website') || cat.includes('موقع') || cat.includes('منصة');
+  }
+  if (filter === 'product') {
+    return cat.includes('product') || cat.includes('منتج');
   }
   return cat.includes('social') || cat.includes('التواصل');
 }
@@ -30,6 +33,7 @@ export function Work({ projects, onOpenProject }: WorkProps) {
       all: projects.length,
       social: projects.filter((p) => matchesFilter(p, 'social')).length,
       website: projects.filter((p) => matchesFilter(p, 'website')).length,
+    product: projects.filter((p) => matchesFilter(p, 'product')).length,
     }),
     [projects],
   );
@@ -43,6 +47,7 @@ export function Work({ projects, onOpenProject }: WorkProps) {
     { key: 'all', label: isRtl ? 'الكل' : 'All', count: counts.all },
     { key: 'social', label: isRtl ? 'التواصل الاجتماعي' : 'Social Media', count: counts.social },
     { key: 'website', label: isRtl ? 'المواقع' : 'Websites', count: counts.website },
+    { key: 'product', label: isRtl ? 'المنتجات والأنظمة' : 'Products & Systems', count: counts.product },
   ];
 
   return (
@@ -122,6 +127,11 @@ export function Work({ projects, onOpenProject }: WorkProps) {
                     <p className="mt-4 text-sm leading-relaxed text-[#a1a1aa]">
                       {pick(rec, 'summary')}
                     </p>
+                    {pick(rec, 'role') ? (
+                      <p className="mt-3 text-xs leading-relaxed text-white/45">
+                        {pick(rec, 'role')}
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="mt-8 border-t border-white/8 pt-5">

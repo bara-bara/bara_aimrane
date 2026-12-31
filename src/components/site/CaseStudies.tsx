@@ -72,7 +72,7 @@ export function CaseStudies({ projects, onOpenProject }: CaseStudiesProps) {
 
         {/* Project case study rows */}
         <div className="mt-10 divide-y divide-white/10">
-          {projects.map((project, idx) => {
+          {projects.filter(isProjectDocumented).map((project, idx) => {
             const documented = isProjectDocumented(project);
             const rec = project as unknown as Record<string, unknown>;
             return (
