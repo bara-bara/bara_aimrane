@@ -19,7 +19,7 @@ function matchesFilter(project: ProjectItem, filter: FilterKey): boolean {
     return cat.includes('website') || cat.includes('موقع') || cat.includes('منصة');
   }
   if (filter === 'product') {
-    return cat.includes('product') || cat.includes('منتج');
+    return cat.includes('product') || cat.includes('منتج ·');
   }
   return cat.includes('social') || cat.includes('التواصل');
 }
